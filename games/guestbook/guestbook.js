@@ -190,14 +190,7 @@ function paintEntries(v) {
 }
 // 행사 정보와 남긴 글을 엑셀 파일(.xlsx)로 내려받음 (보이는 글 그대로, 링크를 연 기기 어디서나)
 function saveXlsx(v) {
-  const blob = new Blob([xlsxBytes('방명록', exportRows(v.book, v.entries), EXPORT_WIDTHS)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const a = h('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = exportName(v.book);
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  downloadXlsx(exportName(v.book), '방명록', exportRows(v.book, v.entries), EXPORT_WIDTHS); // js/xlsx.js
   toast('엑셀 파일을 내려받았어요');
 }
 async function sign(v, came) {

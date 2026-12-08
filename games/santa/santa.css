@@ -17,6 +17,11 @@ body:not(.me) main { max-width: 680px; }
 .santa-name { flex: 1; min-width: 6rem; font-weight: 600; overflow-wrap: anywhere; }
 .santa-list li.done .santa-name::after { content: " ✓"; color: var(--pine); }
 .santa-btns { display: flex; gap: .3rem; }
+.santa-group { margin-top: .3rem; }
+.santa-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .5rem .7rem; border-radius: 12px; background: var(--glass-field); }
+.santa-group-head span { color: var(--muted); font-size: .85rem; }
+.santa-group-head .btn { margin-left: auto; }
+.copy-box { width: 100%; min-height: 14rem; font-size: .8rem; line-height: 1.5; }
 #qr { width: min(440px, calc(100vw - 32px)); text-align: center; }
 #qr h2 { font-size: 1.3rem; }
 .qr { display: block; width: min(100%, 60vh); margin: 0 auto; border-radius: 8px; }

@@ -1,8 +1,42 @@
 'use strict';
 // 시크릿 산타 계산 (화면 없음): santa.js(주최자) · me.js(개인 화면)가 쓰고, tests/santa.test.js 가 Node에서 확인
 
-// 이름 목록: 쉼표·줄바꿈으로 나누고 앞뒤 공백 뺌
-const parseNames = v => v.split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+// 이름 목록: 쉼표·줄바꿈으로 나누고 앞뒤 공백 뺌. '#'으로 시작하는 줄은 연구실(묶음) 제목 → 그 아래 이름들의 group
+// (여러 연구실이 같이 할 때 교수님마다 그 방 학생들 링크를 묶어 보내려고. 매칭은 묶음과 상관없이 전체를 섞음)
+function parseRoster(text) {
+  const out = [];
+  let group = '';
+  for (const line of text.split('\n')) {
+    const t = line.trim();
+    if (t.startsWith('#')) { group = t.slice(1).trim(); continue; }
+    for (const name of t.split(',').map(s => s.trim()).filter(Boolean)) out.push({ name, group });
+  }
+  return out;
+}
+const parseNames = v => parseRoster(v).map(p => p.name);
+// 묶음별로 (처음 나온 순서): [{ group, people }]
+function groupsOf(people) {
+  const map = new Map();
+  for (const p of people) { const g = p.group || ''; if (!map.has(g)) map.set(g, []); map.get(g).push(p); }
+  return [...map].map(([group, list]) => ({ group, people: list }));
+}
+const groupLabel = g => g || '연구실 없음';
+// 링크 나눠 줄 글: 머리 + 이름과 링크 (묶음이 여럿이면 [연구실]마다). linkOf(p) = 그 사람 개인 링크
+function linksText(code, people, linkOf, title = '') {
+  const groups = groupsOf(people), many = groups.length > 1 || groups[0]?.group;
+  const lines = [`🎅 시크릿 산타 (추첨 #${code})${title ? ` · ${title}` : ''}`, '각자 자기 이름의 링크만 열어 보세요. 다른 사람 링크를 열면 그 사람 결과가 보여요.'];
+  for (const g of groups) {
+    if (many && !title) lines.push('', `[${groupLabel(g.group)}]`);
+    for (const p of g.people) lines.push('', p.name, linkOf(p));
+  }
+  return lines.join('\n');
+}
+// 엑셀 줄: 머리(굵게) + 사람마다 [연구실,] 이름, 링크. 묶음이 없으면 연구실 열은 뺌
+function linksRows(people, linkOf) {
+  const grouped = people.some(p => p.group);
+  return [{ s: 1, cells: grouped ? ['연구실', '이름', '링크'] : ['이름', '링크'] },
+    ...people.map(p => ({ s: 0, cells: grouped ? [groupLabel(p.group), p.name, linkOf(p)] : [p.name, linkOf(p)] }))];
+}
 // 겹치는 이름 (띄어쓰기·대소문자만 달라도 같은 이름으로 봄) → 링크를 받는 사람이 헷갈리지 않게 매칭 전에 알려 줌
 function dupNames(names) {
   const seen = new Set(), dup = new Set();

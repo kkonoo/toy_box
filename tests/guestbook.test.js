@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const P = require('./load.js')('games/guestbook/guestbook-core.js');
+const P = require('./load.js')('js/xlsx.js', 'games/guestbook/guestbook-core.js');
 
 test('날짜 글', () => {
   assert.equal(P.dateLabel('2026-12-19'), '12월 19일 (토)');

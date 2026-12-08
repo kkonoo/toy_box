@@ -1,7 +1,7 @@
 // 시크릿 산타 계산 확인: node --test (저장소 맨 위에서)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const P = require('./load.js')('js/random.js', 'games/santa/santa-core.js');
+const P = require('./load.js')('js/random.js', 'js/xlsx.js', 'games/santa/santa-core.js');
 
 test('매칭: 모두 한 번씩 주고받고, 자기 자신은 안 뽑힘', () => {
   for (let n = 3; n <= 30; n++) {
@@ -88,6 +88,27 @@ test('위시 참고 링크: 주소만 꺼내고, 앞이 없으면 https:// 붙�
 test('이름: 쉼표·줄바꿈, 겹치는 이름 찾기', () => {
   assert.deepEqual([...P.parseNames(' 민지, 서준\n\n하은 ,')], ['민지', '서준', '하은']);
   assert.deepEqual([...P.dupNames(['민지', '서준', '민 지', 'Ann', 'ann'])], ['민 지', 'ann']);
+});
+
+test('연구실 제목 줄: # 줄 아래 이름들이 그 연구실, 제목 없으면 예전과 같음', () => {
+  const r = P.parseRoster('민수\n# 김교수님 연구실\n민지, 서준\n\n#  이교수님 랩 \n하은\n#\n도윤');
+  assert.deepEqual(r.map(p => `${p.group}/${p.name}`), ['/민수', '김교수님 연구실/민지', '김교수님 연구실/서준', '이교수님 랩/하은', '/도윤']);
+  assert.deepEqual([...P.parseNames('# A랩\n민지\n서준, 하은')], ['민지', '서준', '하은']);
+  assert.deepEqual([...P.parseNames(' 민지, 서준\n\n하은 ,')], ['민지', '서준', '하은']);
+  assert.deepEqual(P.groupsOf(r).map(g => `${g.group}:${g.people.length}`), [':2', '김교수님 연구실:2', '이교수님 랩:1'], '처음 나온 순서, 없는 연구실은 하나로');
+});
+
+test('링크 글과 엑셀 줄: 연구실마다, 연구실이 없으면 그냥 목록', () => {
+  const link = p => `https://x/me.html#${p.name}`;
+  const ppl = [{ name: '민지', group: 'A랩' }, { name: '서준', group: 'A랩' }, { name: '하은', group: 'B랩' }];
+  assert.equal(P.linksText('K3F9', ppl, link), '🎅 시크릿 산타 (추첨 #K3F9)\n각자 자기 이름의 링크만 열어 보세요. 다른 사람 링크를 열면 그 사람 결과가 보여요.'
+    + '\n\n[A랩]\n\n민지\nhttps://x/me.html#민지\n\n서준\nhttps://x/me.html#서준\n\n[B랩]\n\n하은\nhttps://x/me.html#하은');
+  assert.equal(P.linksText('K3F9', ppl.slice(0, 2), link, 'A랩'), '🎅 시크릿 산타 (추첨 #K3F9) · A랩\n각자 자기 이름의 링크만 열어 보세요. 다른 사람 링크를 열면 그 사람 결과가 보여요.'
+    + '\n\n민지\nhttps://x/me.html#민지\n\n서준\nhttps://x/me.html#서준');
+  assert.ok(!P.linksText('K3F9', [{ name: '민지' }, { name: '서준' }], link).includes('['), '연구실 없으면 [ ] 제목 없음');
+  assert.deepEqual(P.linksRows(ppl, link).map(r => r.cells.join('|')), ['연구실|이름|링크', 'A랩|민지|https://x/me.html#민지', 'A랩|서준|https://x/me.html#서준', 'B랩|하은|https://x/me.html#하은']);
+  assert.deepEqual(P.linksRows([{ name: '민지' }], link).map(r => r.cells.join('|')), ['이름|링크', '민지|https://x/me.html#민지']);
+  assert.ok(P.xlsxBytes('시크릿 산타', P.linksRows(ppl, link), [16, 12, 80]).length > 1000, '엑셀 파일로 묶임');
 });
 
 test('추첨 번호: 4글자, 헷갈리는 글자 없음', () => {
