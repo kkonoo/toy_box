@@ -47,23 +47,42 @@ function wishLink(text) {
 // w·rw는 위시리스트가 생기기 전에 만든 링크엔 없음
 // 암호화는 아니고 링크를 봐도 이름이 바로 읽히지 않게만 함. # 뒤는 서버로 안 가서 GitHub Pages 기록에도 안 남음
 const MASK = 'toybox-santa';
-function encodeCard(card) {
-  const bytes = new TextEncoder().encode(JSON.stringify(card)).map((b, i) => b ^ MASK.charCodeAt(i % MASK.length));
+// 값 → 글자를 섞은 base64url, 거꾸로 (개인 링크·맞히기 링크가 같이 씀). 못 풀면 null
+function pack(value) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value)).map((b, i) => b ^ MASK.charCodeAt(i % MASK.length));
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-// 잘못된 링크면 null
-function decodeCard(code) {
+function unpack(code) {
   try {
     const bin = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
-    const card = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ MASK.charCodeAt(i % MASK.length))));
-    const wishOk = v => v === undefined || (typeof v === 'string' && WISH_ID.test(v));
-    return card && typeof card.g === 'string' && typeof card.r === 'string' && typeof card.d === 'string' && wishOk(card.w) && wishOk(card.rw) ? card : null;
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ MASK.charCodeAt(i % MASK.length))));
   } catch {
     return null;
   }
 }
+const encodeCard = card => pack(card);
+// 잘못된 링크면 null
+function decodeCard(code) {
+  const card = unpack(code), wishOk = v => v === undefined || (typeof v === 'string' && WISH_ID.test(v));
+  return card && typeof card.g === 'string' && typeof card.r === 'string' && typeof card.d === 'string' && wishOk(card.w) && wishOk(card.rw) ? card : null;
+}
 
-// ---------- 선물 주인 맞히기 (파티에서, 매칭한 기기) ----------
+// 맞히기 링크의 #guess: 뒤: { d: 추첨 번호, n: [이름…], t: [n[i]이 선물할 사람의 번호…] } → pack
+// 매칭한 기기가 아닌 곳(큰 화면 컴퓨터 등)에서 선물 주인 맞히기를 하려고 씀. 누가 누구 산타인지 다 들어 있어서 참가자에겐 보이면 안 됨
+function encodeGuess(code, cards) {
+  const n = cards.map(c => c.g);
+  return pack({ d: code, n, t: cards.map(c => n.indexOf(c.r)) });
+}
+// → { code, cards: [{ g: 준 사람, r: 받는 사람 }] }. 모두 한 번씩 주고받고 자기 자신은 안 뽑힌 매칭이 아니면 null
+function decodeGuess(s) {
+  const x = unpack(s);
+  if (!x || typeof x.d !== 'string' || !Array.isArray(x.n) || !Array.isArray(x.t) || x.n.length < 3 || x.t.length !== x.n.length) return null;
+  if (!x.n.every(v => typeof v === 'string' && v) || new Set(x.n).size !== x.n.length) return null;
+  if (!x.t.every((v, i) => Number.isInteger(v) && v >= 0 && v < x.n.length && v !== i) || new Set(x.t).size !== x.t.length) return null;
+  return { code: x.d, cards: x.n.map((g, i) => ({ g, r: x.n[x.t[i]] })) };
+}
+
+// ---------- 선물 주인 맞히기 (파티에서, 매칭한 기기나 맞히기 링크를 연 기기) ----------
 // order = 맞히는 순서(이름들), tries = { 이름: [찍은 이름…] }, santaOf = { 받는 사람: 준 사람 }
 // 맞힌 사람 = 찍은 이름 가운데 자기 산타가 있음
 const santaOfDraw = cards => Object.fromEntries(cards.map(c => [c.r, c.g]));

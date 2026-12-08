@@ -20,7 +20,8 @@ body:not(.me) main { max-width: 680px; }
 #qr { width: min(440px, calc(100vw - 32px)); text-align: center; }
 #qr h2 { font-size: 1.3rem; }
 .qr { display: block; width: min(100%, 60vh); margin: 0 auto; border-radius: 8px; }
-#qr .hint { margin: .7rem 0 0; }
+#qr .hint { margin: .7rem 0 0; line-height: 1.55; }
+#qr .dialog-actions { flex-wrap: wrap; }
 
 /* 개인 화면 */
 .me main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; min-height: calc(100dvh - 4.5rem); text-align: center; }

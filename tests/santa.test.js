@@ -41,6 +41,33 @@ test('링크: 잘못된 것은 null', () => {
     P.encodeCard({ d: 'X', g: 'a', r: 'b', w: 'short' }), P.encodeCard({ d: 'X', g: 'a', r: 'b', rw: 'AAAA/AAAAAAAAAAA' })]) assert.equal(P.decodeCard(bad), null);
 });
 
+test('맞히기 링크: 매칭이 그대로 돌아오고, 이름이 바로 안 읽힘', () => {
+  const cards = [{ g: '민지', r: '서준' }, { g: '서준', r: '민지' }, { g: '하은', r: '도윤' }, { g: '도윤', r: '하은' }];
+  const code = P.encodeGuess('K3F9', cards);
+  assert.match(code, /^[A-Za-z0-9_-]+$/);
+  assert.ok(!code.includes('민지'));
+  assert.deepEqual(JSON.parse(JSON.stringify(P.decodeGuess(code))), { code: 'K3F9', cards });
+  // 실제 매칭 30번: 섞은 매칭도 그대로
+  for (let k = 0; k < 30; k++) {
+    const names = ['가', '나', '다', '라', '마', '바', '사'], to = P.matchSanta(names.length), cs = names.map((g, i) => ({ g, r: names[to[i]] }));
+    assert.deepEqual(JSON.parse(JSON.stringify(P.decodeGuess(P.encodeGuess('AB2C', cs)).cards)), cs);
+  }
+});
+
+test('맞히기 링크: 잘못된 것은 null', () => {
+  const g = (n, t, d = 'X') => P.encodeCard({ d, n, t }); // 맞히기 링크와 같은 섞기(pack)로 아무 값이나
+  for (const bad of ['', 'abc', P.encodeCard({ d: 'X', g: 'a', r: 'b' }),
+    g(['a', 'b'], [1, 0]),                // 2명
+    g(['a', 'b', 'c'], [1, 2]),           // 길이 다름
+    g(['a', 'b', 'c'], [0, 2, 1]),        // 자기 자신
+    g(['a', 'b', 'c'], [1, 1, 0]),        // 한 사람이 두 번 받음
+    g(['a', 'b', 'c'], [1, 2, 3]),        // 없는 번호
+    g(['a', 'a', 'c'], [1, 2, 0]),        // 이름 겹침
+    g(['a', '', 'c'], [1, 2, 0]),         // 빈 이름
+    g(['a', 'b', 'c'], [1, 2, 0], 7)]) assert.equal(P.decodeGuess(bad), null, bad);
+  assert.ok(P.decodeGuess(g(['a', 'b', 'c'], [1, 2, 0])));
+});
+
 test('위시리스트 id: 16글자, 헷갈리는 글자 없음, 겹치지 않음', () => {
   const seen = new Set();
   for (let k = 0; k < 2000; k++) { const id = P.wishId(); assert.match(id, /^[A-HJ-NP-Z2-9]{16}$/); seen.add(id); }
