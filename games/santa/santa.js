@@ -32,12 +32,12 @@ function noDrawNote() {
 function namesPanel(text) {
   const panel = h('section', 'panel santa-panel'), ta = h('textarea'), info = h('p', 'santa-info'), go = button('매칭하기', () => makeDraw(parseRoster(ta.value)), 'btn primary big');
   ta.rows = 10;
-  ta.placeholder = '한 줄에 한 명씩 (쉼표로 나눠도 돼요)\n연구실별로 링크를 묶어 보내려면 # 줄을 넣어요\n# 김교수님 연구실\n민지\n서준';
+  ta.placeholder = '한 줄에 한 명씩 (쉼표로 나눠도 돼요)\n그룹별로 링크를 묶어 보내려면 # 줄을 넣어요\n# 1팀\n민지\n서준';
   ta.value = text;
   const check = () => {
     const roster = parseRoster(ta.value), names = roster.map(p => p.name), dup = dupNames(names), labs = groupsOf(roster).filter(g => g.group).length;
     info.textContent = dup.length ? `겹치는 이름이 있어요: ${dup.join(', ')} — 성이나 별명을 붙여 구분해 주세요`
-      : names.length < 3 ? `${names.length}명 · 3명 이상이어야 해요` : `${names.length}명${labs ? ` · 연구실 ${labs}곳` : ''}`;
+      : names.length < 3 ? `${names.length}명 · 3명 이상이어야 해요` : `${names.length}명${labs ? ` · 그룹 ${labs}개` : ''}`;
     info.classList.toggle('warn', dup.length > 0);
     go.disabled = names.length < 3 || dup.length > 0;
   };
@@ -45,10 +45,10 @@ function namesPanel(text) {
   check();
   panel.append(h('h2', '', '참가자 이름'), ta, info, go,
     h('p', 'hint', '자기 자신은 안 뽑혀요. 매칭 결과는 이 화면에 나오지 않고, 사람마다 자기 결과만 보이는 링크를 나눠 줘요.'),
-    h('p', 'hint', '여러 연구실이 같이 하면 ‘# 연구실 이름’ 줄 아래에 그 방 사람들을 적어요. 매칭은 연구실과 상관없이 전체를 섞고, 링크는 연구실별로 묶어 복사하거나 엑셀로 받아요.'));
+    h('p', 'hint', '여러 그룹(연구실·팀 등)이 같이 하면 ‘# 그룹 이름’ 줄 아래에 그 그룹 사람들을 적어요. 매칭은 그룹과 상관없이 전체를 섞고, 링크는 그룹별로 묶어 복사하거나 엑셀로 받아요.'));
   return panel;
 }
-// roster = [{ name, group }] (parseRoster). 연구실(group)은 이 기기의 추첨에만 기억하고 링크엔 안 넣음
+// roster = [{ name, group }] (parseRoster). 그룹은 이 기기의 추첨에만 기억하고 링크엔 안 넣음
 function makeDraw(roster) {
   const names = roster.map(p => p.name), to = matchSanta(names.length), code = drawCode(), old = prefs.get().wishIds;
   const ids = Object.fromEntries(names.map(name => [name, old[name] || wishId()]));
@@ -77,11 +77,11 @@ function linksPanel(draw) {
     li.append(h('span', 'santa-name', p.name), btns);
     return li;
   };
-  // 연구실이 있으면 연구실마다 묶어서 (📋 이 연구실 복사 → 교수님께 그 방 학생들 링크를 한 번에)
+  // 그룹이 있으면 그룹마다 묶어서 (📋 이 그룹 복사 → 그 그룹 사람들 링크를 한 번에)
   const lists = !grouped ? [h('ul', 'santa-list')] : groups.map(g => {
     const box = h('section', 'santa-group'), head = h('div', 'santa-group-head');
     head.append(h('b', '', groupLabel(g.group)), h('span', '', `${g.people.length}명`),
-      button('📋 이 연구실 복사', () => copyText(linksText(draw.code, g.people, linkOf, groupLabel(g.group)), `${groupLabel(g.group)} ${g.people.length}명 링크를 복사했어요`, g.people), 'btn small'));
+      button('📋 이 그룹 복사', () => copyText(linksText(draw.code, g.people, linkOf, groupLabel(g.group)), `${groupLabel(g.group)} ${g.people.length}명 링크를 복사했어요`, g.people), 'btn small'));
     box.append(head, h('ul', 'santa-list'));
     return box;
   });
@@ -107,7 +107,7 @@ function linksPanel(draw) {
     h('p', 'hint', '링크를 각자에게 따로 보내거나, 그 자리에서 QR을 띄워 본인 폰 카메라로 찍게 해요. 받은 사람 화면에도 같은 추첨 번호가 보여요. 주최자도 참가자라면 자기 링크만 열어 보세요.'),
     h('p', 'hint', '🎁 링크를 연 사람은 위시리스트(갖고 싶은 것·참고 링크)를 써 둘 수 있어요. 안 써도 되고, 쓰면 그 사람을 뽑은 산타 화면에 바로 보여요.'),
     ...(firebaseConfig ? [noticePanel(draw)] : []),
-    all, h('p', 'hint', `📋 복사·📊 엑셀에는 이름과 링크가 같이 들어가요(단톡방·메일에 그대로 붙여 넣기). 전체 것엔 모든 사람의 링크가 있으니${grouped ? ' 교수님께는 그 연구실 것만 보내요.' : ' 한 사람에게는 자기 링크만 보내요.'}`),
+    all, h('p', 'hint', `📋 복사·📊 엑셀에는 이름과 링크가 같이 들어가요(단톡방·메일에 그대로 붙여 넣기). 전체 것엔 모든 사람의 링크가 있으니${grouped ? ' 그룹마다 그 그룹 것만 보내요.' : ' 한 사람에게는 자기 링크만 보내요.'}`),
     ...lists, btns);
   return panel;
 }
