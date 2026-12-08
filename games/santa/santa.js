@@ -4,7 +4,8 @@
 // 링크 # 뒤에 결과가 들어 있어서(santa-core.js encodeCard) 서버 없이 각자 자기 폰에서 me.html로 확인
 // 이 기기에는 이름과 마지막 추첨(링크들)을 기억해 두어, 링크를 잃어버린 사람에게 다시 보낼 수 있음
 // 위시리스트 id(santa-core.js wishId)도 이름마다 기억해서, 다시 섞거나 이름을 고쳐도 같은 이름이면 써 둔 위시리스트가 그대로 이어짐
-const prefs = store('santa', { names: '', draw: null, wishIds: {}, guess: null }); // draw = { code, people: [{ name, card }] }, wishIds = { 이름: 위시 id }, guess = 선물 주인 맞히기 진행
+const prefs = store('santa', { names: '', draw: null, wishIds: {}, guess: null, notice: '', noticeSent: null }); // draw = { code, people: [{ name, group, card }] }, wishIds = { 이름: 위시 id }, guess = 선물 주인 맞히기 진행
+// notice = 참가자 공지(쓰는 중인 글), noticeSent = { code, text } 그 추첨 번호로 마지막에 올린 글 (santa-db.js noteDb)
 const done = new Set(); // 이번에 링크를 복사·공유·QR로 보여 준 사람 (표시만, 기억 안 함)
 
 // 주소 #guess = 이 기기의 추첨으로 선물 주인 맞히기 (크리스마스 모음에서 바로)
@@ -58,6 +59,9 @@ function makeDraw(roster) {
   }) } });
   done.clear();
   render();
+  // 공지를 써 둔 적이 있으면 새 추첨 번호로도 올림 (다시 섞어도 공지가 그대로 보이게)
+  const text = prefs.get().notice.trim();
+  if (text && firebaseConfig) noteDb.set(code, text).then(() => { prefs.set({ noticeSent: { code, text } }); render(); }, () => toast('공지를 새 추첨에 못 올렸어요. 링크 화면에서 다시 올려 주세요', 3500));
 }
 
 // ---------- 2. 링크 나눠 주기 ----------
@@ -102,9 +106,47 @@ function linksPanel(draw) {
   panel.append(h('h2', '', `🎄 추첨 #${draw.code} · ${draw.people.length}명`),
     h('p', 'hint', '링크를 각자에게 따로 보내거나, 그 자리에서 QR을 띄워 본인 폰 카메라로 찍게 해요. 받은 사람 화면에도 같은 추첨 번호가 보여요. 주최자도 참가자라면 자기 링크만 열어 보세요.'),
     h('p', 'hint', '🎁 링크를 연 사람은 위시리스트(갖고 싶은 것·참고 링크)를 써 둘 수 있어요. 안 써도 되고, 쓰면 그 사람을 뽑은 산타 화면에 바로 보여요.'),
+    ...(firebaseConfig ? [noticePanel(draw)] : []),
     all, h('p', 'hint', `📋 복사·📊 엑셀에는 이름과 링크가 같이 들어가요(단톡방·메일에 그대로 붙여 넣기). 전체 것엔 모든 사람의 링크가 있으니${grouped ? ' 교수님께는 그 연구실 것만 보내요.' : ' 한 사람에게는 자기 링크만 보내요.'}`),
     ...lists, btns);
   return panel;
+}
+// 참가자 공지: 받은 사람 화면(me.html) 맨 위에 보임. 추첨 번호로 올려서 이미 나눠 준 링크에도 보이고, 고치면 바로 바뀜
+const NOTICE_EXAMPLE = '🎁 선물은 2만 원 이하로 준비해요\n🙊 누가 준 건지 모르게 포장해 주세요 (이름 쓰지 않기, 티 나는 포장 X)\n📦 파티 날 선물은 한 곳에 모아 둬요';
+function noticePanel(draw) {
+  const box = h('section', 'santa-notice'), ta = h('textarea'), status = h('p', 'hint'), btns = h('div', 'play-btns');
+  ta.rows = 4;
+  ta.maxLength = 500;
+  ta.placeholder = '예: 선물은 2만 원 이하로 준비해요\n누가 준 건지 모르게 포장해 주세요';
+  ta.value = prefs.get().notice;
+  const save = button('📢 공지 올리기', async () => {
+    const text = ta.value.trim();
+    save.disabled = true;
+    try {
+      await noteDb.set(draw.code, text);
+      prefs.set({ noticeSent: { code: draw.code, text } });
+      toast(text ? '공지를 올렸어요' : '공지를 지웠어요');
+    } catch (e) {
+      toast(e?.code === 'permission-denied' ? '이 추첨의 공지는 다른 기기에서 올렸어요. 그 기기에서 고치거나, 다시 섞어서 새 번호로 올려요' : '못 올렸어요. 인터넷 연결을 확인해 주세요', 4000);
+    }
+    paint();
+  }, 'btn primary');
+  const paint = () => {
+    const o = prefs.get(), sent = o.noticeSent?.code === draw.code ? o.noticeSent.text : null, now = o.notice.trim();
+    status.textContent = sent === null ? (now ? '아직 안 올렸어요.' : '링크를 연 사람 화면 맨 위에 보여요. 안 써도 돼요.')
+      : sent === now ? (sent ? '✓ 올렸어요. 링크를 연 사람 화면 맨 위에 보이고, 고쳐서 다시 올리면 바로 바뀌어요.' : '공지를 지웠어요.') : '고친 내용이 아직 안 올라갔어요.';
+    save.disabled = sent === null ? !now : sent === now;
+  };
+  ta.addEventListener('input', () => { prefs.set({ notice: ta.value }); paint(); });
+  btns.append(save, button('예시 넣기', () => {
+    if (ta.value.trim() && !confirm('지금 쓴 공지를 예시로 바꿀까요?')) return;
+    ta.value = NOTICE_EXAMPLE;
+    prefs.set({ notice: ta.value });
+    paint();
+  }, 'btn'));
+  paint();
+  box.append(h('h3', '', '📢 참가자 공지'), ta, btns, status);
+  return box;
 }
 // 여러 줄 글 복사. 복사가 안 되는 브라우저(카톡 안 브라우저 등)면 창에 글을 띄워 직접 복사하게. people = 보낸 것으로 ✓ 표시할 사람들
 async function copyText(text, message, people) {

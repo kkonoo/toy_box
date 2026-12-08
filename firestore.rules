@@ -1,6 +1,6 @@
 rules_version = '2';
 // 장난감 상자 Firestore 보안 규칙 → Firebase 콘솔 › Firestore Database › 규칙에 그대로 붙여 넣어요
-// 쓰는 곳은 투표(games/vote)·포트럭(games/potluck)·초대장(games/invite)·방명록(games/guestbook)·누가 썼을까(games/whowrote)·시크릿 산타 위시리스트(games/santa). 모두 로그인 화면 없이 익명 로그인(기기마다 따로)
+// 쓰는 곳은 투표(games/vote)·포트럭(games/potluck)·초대장(games/invite)·방명록(games/guestbook)·누가 썼을까(games/whowrote)·시크릿 산타 위시리스트·공지(games/santa). 모두 로그인 화면 없이 익명 로그인(기기마다 따로)
 // 투표: 1기기 1표
 // 익명 로그인 uid는 그대로 저장하지 않고 투표마다 다르게 섞은 열쇠로만 씀 (games/vote/vote-db.js voteKey와 같은 계산)
 //   주최자 열쇠 = sha256('owner:' + uid + ':' + 투표 id), 표 열쇠 = sha256('vote:' + uid + ':' + 투표 id)
@@ -189,6 +189,19 @@ service cloud.firestore {
         allow create, update: if signedIn() && !roomDoc(r).closed && newAnswer(request.resource.data, roomDoc(r), a, r);
         allow delete: if signedIn() && ((myAnswer(a, r) && !roomDoc(r).closed) || isOwner(roomDoc(r), r));
       }
+    }
+
+    // 시크릿 산타 주최자 공지 (games/santa/santa-db.js): santaNotes/{추첨 번호(4글자)} = { text, owner, at }
+    // 개인 링크에 있는 추첨 번호로 누구나 읽음. 처음 올린 기기(owner 열쇠)만 고침
+    function newNote(d, code) {
+      return d.keys().hasOnly(['text', 'owner', 'at'])
+        && d.text is string && d.text.size() <= 500
+        && d.owner == key('owner', code) && d.at == request.time;
+    }
+    match /santaNotes/{code} {
+      allow get: if signedIn() && code.matches('[A-HJ-NP-Z2-9]{4}');
+      allow create: if signedIn() && code.matches('[A-HJ-NP-Z2-9]{4}') && newNote(request.resource.data, code);
+      allow update: if signedIn() && resource.data.owner == key('owner', code) && newNote(request.resource.data, code);
     }
 
     // 시크릿 산타 위시리스트 (games/santa/santa-db.js): santaWishes/{위시 id}/items/{항목}

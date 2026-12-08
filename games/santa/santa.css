@@ -83,3 +83,11 @@ body:not(.me) main { max-width: 680px; }
 .guess-table tr.ok td:nth-child(2) { color: var(--pine); font-weight: 600; }
 @keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .guess-turn.right, .guess-turn.wrong { animation: none; } }
+
+/* 주최자 공지: 개인 화면 맨 위(추첨 번호 밑), 주최자 링크 화면의 쓰는 칸 */
+.me-notice { align-self: stretch; display: flex; flex-direction: column; gap: .35rem; padding: .9rem 1.1rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-line)); border-left-width: 4px; border-radius: 16px; background: var(--glass); text-align: left; }
+.me-notice h2 { margin: 0; font-size: .95rem; color: var(--accent); }
+.me-notice p { margin: 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.santa-notice { display: flex; flex-direction: column; gap: .45rem; padding: .8rem .9rem; border-radius: 14px; background: var(--glass-field); }
+.santa-notice h3 { margin: 0; font-size: 1rem; }
+.santa-notice .hint { margin: 0; }

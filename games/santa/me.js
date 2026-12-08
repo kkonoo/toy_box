@@ -2,6 +2,7 @@
 // 시크릿 산타 개인 화면 (폰): 링크 # 뒤에 담긴 내 결과만 풀어서 보여 줌 (santa-core.js decodeCard)
 // 옆에서 화면을 볼 수 있으니 선물 상자를 눌러야 이름이 보이고, 다시 가릴 수 있음
 // 위시리스트(santa-db.js): 맨 아래에 내 것을 쓰고, 상자를 열면 받는 사람 것이 이름 밑에 보임. 둘 다 바뀌면 바로 다시 그림
+// 주최자 공지(santa-db.js noteDb): 추첨 번호 밑, 맨 위에. 주최자가 고치면 바로 바뀜
 const card = decodeCard(location.hash.slice(1));
 const wishOn = !!(card && card.w && card.rw && firebaseConfig); // 위시리스트가 생기기 전 링크거나 Firebase 설정이 없으면 안 보임
 const theirs = h('ul', 'wish-list'), mine = h('ul', 'wish-list');
@@ -17,16 +18,24 @@ function render(open) {
   if (!open) {
     const gift = button('', () => render(true), 'me-gift');
     gift.append(h('span', 'me-box', '🎁'), h('span', 'me-tap', '눌러서 확인하기'));
-    app.replaceChildren(head, hello, gift, h('p', 'hint', '주변에 화면을 보는 사람이 없는지 확인하고 눌러요.'));
+    app.replaceChildren(head, notice, hello, gift, h('p', 'hint', '주변에 화면을 보는 사람이 없는지 확인하고 눌러요.'));
   } else {
     const who = h('div', 'me-result');
     who.append(h('p', '', `${card.g}님이 선물할 사람은`), h('p', 'me-name', card.r), h('p', 'me-tree', '🎄'));
-    app.replaceChildren(head, who);
+    app.replaceChildren(head, notice, who);
     if (wishOn) app.append(wishBox(`🎁 ${card.r}님 위시리스트`, theirs));
     app.append(button('다시 가리기', () => render(false), 'btn'),
       h('p', 'hint', '이 링크는 다시 열어도 같은 결과예요. 다른 사람에게 보여 주지 마세요.'));
   }
   if (wishOn) app.append(myBox);
+}
+
+// ---------- 주최자 공지 ----------
+const notice = h('section', 'me-notice'), noticeText = h('p');
+notice.append(h('h2', '', '📢 주최자 공지'), noticeText);
+notice.hidden = true;
+if (card && firebaseConfig) {
+  noteDb.watch(card.d, text => { noticeText.textContent = text; notice.hidden = !text.trim(); }, () => {}).catch(() => {}); // 못 읽으면 공지만 안 보임
 }
 
 // ---------- 위시리스트 ----------
