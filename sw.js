@@ -11,6 +11,7 @@ const SHELL = [
   'games/bomb/', 'games/bomb/bomb.css', 'games/bomb/bomb-core.js', 'games/bomb/bomb.js',
   'games/party/', 'games/party/party.css',
   'games/liar/', 'games/liar/liar.css', 'games/liar/liar-core.js', 'games/liar/liar.js',
+  'games/awards/', 'games/awards/awards.css', 'games/awards/awards-core.js', 'games/awards/awards.js',
   'games/teams/', 'games/teams/teams.css', 'games/teams/teams-core.js', 'games/teams/teams.js',
   'games/invite/', 'games/invite/invite.css', 'games/invite/invite-core.js', 'games/invite/invite-db.js', 'games/invite/invite.js',
   'games/potluck/', 'games/potluck/potluck.css', 'games/potluck/potluck-core.js', 'games/potluck/potluck-db.js', 'games/potluck/potluck.js',

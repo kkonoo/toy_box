@@ -1,0 +1,23 @@
+/* 시상: 상마다 한 줄(상 이름 · 상품 · 받은 사람 · 단추), 📣 발표는 화면 가득 */
+main { max-width: 1100px; }
+.awards-panel { gap: .9rem; }
+.awards-panel > .hint, .awards-count { margin: 0; line-height: 1.55; }
+.awards-count { color: var(--muted); font-weight: 600; }
+.awards-list { display: flex; flex-direction: column; gap: .6rem; }
+.award { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr) auto; align-items: center; gap: .5rem; padding: .7rem; border: 1px solid var(--line); border-radius: 14px; }
+.award.done { border-color: var(--accent); background: var(--accent-soft); }
+.award-name, .award-winner { font-weight: 700; }
+.award-btns { display: flex; align-items: center; gap: .3rem; }
+.award-btns .btn { white-space: nowrap; }
+@media (max-width: 900px) {
+  .award { grid-template-columns: minmax(0, 1fr); }
+  .award-btns { flex-wrap: wrap; }
+}
+dialog.award-show { width: min(900px, calc(100vw - 32px)); padding: 2.5rem 1.5rem; text-align: center; }
+.award-show p { margin: 0 0 1rem; overflow-wrap: anywhere; word-break: keep-all; }
+.award-show-name { font-size: clamp(1.4rem, 4vw, 2.4rem); font-weight: 800; color: var(--muted); }
+.award-show-winner { font-size: clamp(2.4rem, 8vw, 5rem); font-weight: 900; line-height: 1.2; }
+.award-show-winner.on { color: var(--accent); animation: pop .4s cubic-bezier(.2, 1.4, .4, 1); }
+.award-show-prize { font-size: clamp(1.1rem, 3vw, 1.6rem); font-weight: 600; }
+@keyframes pop { from { transform: scale(.7); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .award-show-winner.on { animation: none; } }
