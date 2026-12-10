@@ -3,16 +3,16 @@
 // 이 기기의 'toybox:teams' 하나를 모두 같이 봄:
 // { names: 적은 이름 글, count: 팀 수, members: [[이름]] (안 나눴으면 []), games: [오늘 할 게임 id, 하는 순서대로], scores: { 게임 id: [팀마다 점수] }, rank: 순위 점수로 더할지 }
 const TEAMS = [['🔴', '빨강팀'], ['🟢', '초록팀'], ['🔵', '파랑팀'], ['🟡', '노랑팀']];
-// 앱에 있는 팀 게임: [id, 이름, 주소(games/teams/ 기준)]. 직접 추가한 놀이는 id가 'x:이름' (점수는 손으로)
+// 앱에 있는 팀 게임, 하기 좋은 순서대로(몸 풀기 → 앉아서 퀴즈 → 몸 쓰기 → 시끄러운 것 → 우리 이야기 퀴즈, 마지막은 예비): [id, 이름, 주소(games/teams/ 기준)]. 직접 추가한 놀이는 id가 'x:이름' (점수는 손으로)
 const TEAM_GAMES = [
   ['telepathy', '💞 텔레파시', '../chosung/?mode=telepathy'],
   ['chosung', '🎵 초성 퀴즈', '../chosung/'],
-  ['quiz', '⭕ OX·넌센스 퀴즈', '../chosung/?mode=quiz'],
-  ['lab', '🔬 연구실 퀴즈', '../chosung/?mode=lab'],
   ['charades', '🙆 몸으로 말해요', '../charades/'],
   ['draw', '🎨 그림 퀴즈', '../charades/?mode=draw'],
   ['chorus', '📣 이구동성', '../charades/?mode=chorus'],
   ['shout', '🎧 고요 속의 외침', '../charades/?mode=shout'],
+  ['lab', '🔬 연구실 퀴즈', '../chosung/?mode=lab'],
+  ['quiz', '⭕ OX·넌센스 퀴즈', '../chosung/?mode=quiz'],
 ];
 const TEAM_DEFAULTS = { names: '', count: 2, members: [], games: ['chosung', 'charades'], scores: {}, rank: false };
 const isCustom = id => id.startsWith('x:');
