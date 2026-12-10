@@ -1,0 +1,22 @@
+/* 기록 재기: 팀마다 큰 스톱워치(또는 숫자 칸)와 순위 */
+main { max-width: 1100px; }
+.rec-panel { gap: .9rem; }
+.rec-panel h2 { margin: 0; font-size: 1.05rem; }
+.rec-panel > .seg { align-self: flex-start; max-width: 100%; }
+.rec-panel > .big { align-self: center; }
+.rec-panel > .hint { margin: 0; line-height: 1.55; }
+.rec-panel a.btn { text-decoration: none; }
+.rec-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem; color: var(--muted); font-weight: 600; }
+.rec-top b { font-size: 1.5rem; color: var(--text); }
+.rec-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .6rem; }
+.rec-team { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 1rem .8rem; border: 1px solid var(--line); border-radius: 14px; }
+.rec-team.win { border-color: var(--accent); background: var(--accent-soft); }
+.rec-team-name { font-weight: 700; }
+.rec-time { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rec-team-btns { display: flex; align-items: center; gap: .3rem; }
+.rec-num { max-width: 9rem; text-align: center; font-size: 1.8rem; font-weight: 900; }
+.rec-rank { font-weight: 700; color: var(--muted); }
+.rec-team.win .rec-rank { color: var(--accent); }
+.rec-members { color: var(--muted); text-align: center; line-height: 1.4; }
+.rec-keys { text-align: center; }
+@media (hover: none) { .rec-keys { display: none; } }

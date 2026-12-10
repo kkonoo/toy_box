@@ -97,7 +97,7 @@ function scorePanel(o) {
   reset.disabled = !Object.values(o.scores).flat().some(Boolean);
   btns.append(reset);
   panel.append(h('h2', '', '점수판'), o.games.length ? table : h('p', 'hint', '위에서 오늘 할 게임을 골라 주세요.'), btns,
-    h('p', 'hint', '게임 이름을 누르면 그 게임으로 가요. 게임에서 낸 점수는 여기로 바로 들어오고, 직접 추가한 놀이는 − ＋로 적어요.'));
+    h('p', 'hint', '게임 이름을 누르면 그 게임으로 가요. 게임에서 낸 점수는 여기로 바로 들어오고, 직접 추가한 놀이는 − ＋로 적어요. 몸 쓰는 놀이는 파티 모음의 ⏱️ 기록 재기로 재면 순위 점수가 들어와요.'));
   return panel;
 }
 
