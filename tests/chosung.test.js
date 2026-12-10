@@ -37,3 +37,26 @@ test('문제 고르기: 고른 갈래만, 낸 건 빼고, 다 내면 다시', ()
   assert.ok(P.quizDeck(['food'], used).every(q => !used.includes(q.answer)));
   assert.equal(P.quizDeck(['food'], food.map(q => q.answer)).length, food.length);
 });
+
+test('다른 퀴즈: OX는 O·X만, 넌센스는 정답이 있고, 텔레파시는 둘 중 하나 꼴, 문제는 겹치지 않음', () => {
+  const ox = P.quizOf(['ox']), non = P.quizOf(['nonsense']), tele = P.quizOf(['tele']);
+  assert.ok(ox.length >= 20 && ox.every(q => q.q && ['O', 'X'].includes(q.answer)));
+  assert.ok(non.length >= 20 && non.every(q => q.q.endsWith('?') && q.answer));
+  assert.ok(tele.length >= 20 && tele.every(q => q.q.split(' vs ').length === 2 && !q.answer));
+  const ids = [...ox, ...non, ...tele].map(P.quizId);
+  assert.equal(new Set(ids).size, ids.length, ids.filter((a, i) => ids.indexOf(a) !== i).join(','));
+  const used = non.slice(0, 5).map(P.quizId);
+  assert.ok(P.quizDeck(['nonsense'], used).every(q => !used.includes(q.q)));
+});
+
+test('퀴즈 종류: 갈래가 실제로 있음', () => {
+  const keys = P.ALL_CATS.map(c => c[0]);
+  for (const m of Object.values(P.QMODES)) assert.ok(m.cats.every(k => keys.includes(k)), m.name);
+});
+
+test('직접 적은 문제: 한 줄에 문제 | 정답, 빈 줄은 빼고 정답은 없어도 됨', () => {
+  assert.deepEqual(P.parseQuiz('가장 늦게 퇴근하는 사람은? | 김박사\n\n  올해의 한마디는?  \n | 답만'), [
+    { key: 'lab', q: '가장 늦게 퇴근하는 사람은?', answer: '김박사', note: '' },
+    { key: 'lab', q: '올해의 한마디는?', answer: '', note: '' },
+  ]);
+});

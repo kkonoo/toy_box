@@ -1,9 +1,23 @@
 'use strict';
-// 팀·점수판 계산 (화면 없음): teams.js · 초성 퀴즈 · 몸으로 말해요가 같이 쓰고 tests/teams.test.js 가 Node에서 확인
-// 이 기기의 'toybox:teams' 하나를 세 페이지가 같이 봄: { names: 적은 이름 글, count: 팀 수, members: [[이름]] (안 나눴으면 []), scores: { 게임: [팀마다 점수] } }
+// 팀·점수판 계산 (화면 없음): teams.js 와 팀 게임들(초성 퀴즈·몸으로 말해요 쪽 페이지)이 같이 쓰고 tests/teams.test.js 가 Node에서 확인
+// 이 기기의 'toybox:teams' 하나를 모두 같이 봄:
+// { names: 적은 이름 글, count: 팀 수, members: [[이름]] (안 나눴으면 []), games: [오늘 할 게임 id, 하는 순서대로], scores: { 게임 id: [팀마다 점수] }, rank: 순위 점수로 더할지 }
 const TEAMS = [['🔴', '빨강팀'], ['🟢', '초록팀'], ['🔵', '파랑팀'], ['🟡', '노랑팀']];
-const TEAM_GAMES = [['chosung', '🎵 초성 퀴즈'], ['charades', '🙆 몸으로 말해요'], ['bonus', '➕ 보너스']];
-const TEAM_DEFAULTS = { names: '', count: 2, members: [], scores: {} };
+// 앱에 있는 팀 게임: [id, 이름, 주소(games/teams/ 기준)]. 직접 추가한 놀이는 id가 'x:이름' (점수는 손으로)
+const TEAM_GAMES = [
+  ['telepathy', '💞 텔레파시', '../chosung/?mode=telepathy'],
+  ['chosung', '🎵 초성 퀴즈', '../chosung/'],
+  ['quiz', '⭕ OX·넌센스 퀴즈', '../chosung/?mode=quiz'],
+  ['lab', '🔬 연구실 퀴즈', '../chosung/?mode=lab'],
+  ['charades', '🙆 몸으로 말해요', '../charades/'],
+  ['draw', '🎨 그림 퀴즈', '../charades/?mode=draw'],
+  ['chorus', '📣 이구동성', '../charades/?mode=chorus'],
+  ['shout', '🎧 고요 속의 외침', '../charades/?mode=shout'],
+];
+const TEAM_DEFAULTS = { names: '', count: 2, members: [], games: ['chosung', 'charades'], scores: {}, rank: false };
+const isCustom = id => id.startsWith('x:');
+const gameLabel = id => (isCustom(id) ? id.slice(2) : (TEAM_GAMES.find(g => g[0] === id) || [])[1] || id);
+const gameHref = id => (TEAM_GAMES.find(g => g[0] === id) || [])[2] || '';
 
 const parseNames = v => v.split(/[\n,]/).map(s => s.trim()).filter(Boolean);
 // 섞어서 한 명씩 돌아가며 나눔 → 팀 인원은 많아야 1명 차이
@@ -19,6 +33,15 @@ function addScore(scores, game, i, d) {
   row[i] = Math.max(0, row[i] + d);
   return { ...scores, [game]: row };
 }
+// 게임 페이지가 점수를 낼 때: 점수를 더하고, 오늘 할 게임에 없던 게임이면 끝에 넣음 → prefs.set()에 그대로 넘길 조각
+const recordScore = (o, game, i, d) => ({ scores: addScore(o.scores, game, i, d), games: o.games.includes(game) ? o.games : [...o.games, game] });
 const scoreOf = (scores, game, i) => (scores[game] || [])[i] || 0;
-// 팀마다 모든 게임 점수의 합
-const teamTotals = (scores, n) => Array.from({ length: n }, (_, i) => TEAM_GAMES.reduce((sum, [g]) => sum + scoreOf(scores, g, i), 0));
+// 한 게임의 순위 점수: n팀이면 1등 n점, 2등 n-1점… 같은 점수는 같은 순위. 아직 안 한 게임(모두 0점)은 모두 0점
+function rankPoints(row, n) {
+  const raw = Array.from({ length: n }, (_, i) => (row || [])[i] || 0);
+  return raw.some(Boolean) ? raw.map(v => n - raw.filter(x => x > v).length) : raw;
+}
+// 점수판에 보일 한 게임의 팀마다 점수 (rank면 순위 점수)
+const gamePoints = (o, game) => (o.rank ? rankPoints(o.scores[game], o.count) : Array.from({ length: o.count }, (_, i) => scoreOf(o.scores, game, i)));
+// 팀마다 오늘 할 게임 점수의 합
+const teamTotals = o => o.games.reduce((sum, g) => gamePoints(o, g).map((p, i) => sum[i] + p), Array(o.count).fill(0));

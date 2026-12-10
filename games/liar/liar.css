@@ -1,0 +1,17 @@
+/* 라이어 게임 (폰 기준): 폰을 돌려 보는 화면은 낱말만 크게 */
+main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; min-height: calc(100dvh - 4.5rem); text-align: center; }
+.face { font-size: clamp(5rem, 30vw, 8rem); line-height: 1; }
+.lead { margin: 0; font-size: 1.1rem; font-weight: 600; white-space: pre-line; word-break: keep-all; }
+.row { display: flex; align-items: center; gap: .6rem; margin: 0; font-weight: 600; }
+.cats { justify-content: center; }
+.cats button { padding: .45rem .9rem; font-size: .95rem; }
+.cats button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+main > .hint { margin: 0; max-width: 22rem; line-height: 1.55; }
+.who { margin: 0; font-size: 2.2rem; font-weight: 900; }
+.topic { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--muted); }
+.word { margin: 0; font-size: clamp(2.6rem, 14vw, 4.4rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: anywhere; }
+.word.liar { color: #C8323C; }
+.play-btns { justify-content: center; }
+/* 하는 중: 머리 줄 단추를 숨겨 잘못 누르지 않게 */
+body[data-phase="pass"] .game-head a, body[data-phase="pass"] .head-end { visibility: hidden; }
+body[data-phase="pass"] main { user-select: none; -webkit-user-select: none; }

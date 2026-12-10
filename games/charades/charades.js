@@ -2,7 +2,8 @@
 // 몸으로 말해요 (폰 한 대): 설명하는 사람이 폰을 들고, 나온 낱말을 말없이 몸으로 설명 → 같은 팀이 맞히면 ⭕, 어려우면 ⏭
 // 정한 시간이 끝나면 몇 개 맞혔는지와 낱말 목록. 판마다 몇 개였는지 남겨서 팀끼리 견줌 (낱말은 charades-core.js)
 // 팀은 팀 만들기(../teams/)와 같이 씀: 이번에 할 팀을 고르면 맞힌 개수가 그 팀 점수로 점수판에 더해짐 (teams-core.js)
-const prefs = store('charades', { cats: ['xmas', 'act'], secs: 60, sound: true, rounds: [], team: 0 }); // rounds = 지난 판 맞힌 개수 (최근 순), team = 이번에 할 팀
+const modeKey = new URLSearchParams(location.search).get('mode'), mode = MODES[modeKey] || MODES.act; // ?mode=draw · chorus · shout (없으면 몸으로 말해요)
+const prefs = store(mode === MODES.act ? 'charades' : `charades-${modeKey}`, { cats: mode.on, secs: 60, sound: true, rounds: [], team: 0 }); // rounds = 지난 판 맞힌 개수 (최근 순), team = 이번에 할 팀
 const team = store('teams', TEAM_DEFAULTS);
 const curTeam = () => prefs.get().team % team.get().count;
 const ROUNDS_MAX = 12;
@@ -15,9 +16,9 @@ function render() {
   if (phase === 'ready') {
     const cats = h('div', 'pills cats'), secs = h('div', 'seg'), past = h('p', 'past'), who = h('div', 'pills cats'), t = team.get(), board = h('a', 'btn small', '📊 점수판');
     board.href = '../teams/';
-    for (let i = 0; i < t.count; i++) who.append(button(`${TEAMS[i].join(' ')} ${scoreOf(t.scores, 'charades', i)}`, () => { prefs.set({ team: i }); render(); }, i === curTeam() ? 'on' : ''));
+    for (let i = 0; i < t.count; i++) who.append(button(`${TEAMS[i].join(' ')} ${scoreOf(t.scores, mode.score, i)}`, () => { prefs.set({ team: i }); render(); }, i === curTeam() ? 'on' : ''));
     who.append(board);
-    for (const [k, label] of CATS) {
+    for (const [k, label] of CATS.filter(c => mode.cats.includes(c[0]))) {
       const on = o.cats.includes(k);
       cats.append(button(label, () => {
         const next = on ? o.cats.filter(x => x !== k) : [...o.cats, k];
@@ -29,7 +30,7 @@ function render() {
       past.append(`지난 판: ${[...o.rounds].reverse().map((n, i) => `${i + 1}판 ${n}개`).join(' · ')} `,
         button('지우기', () => { prefs.set({ rounds: [] }); render(); }, 'btn small'));
     }
-    app.replaceChildren(h('div', 'face', '🙆'), h('p', 'lead', '폰을 든 사람이 낱말을 말없이 몸으로 설명하고,\n같은 팀이 맞혀요!'),
+    app.replaceChildren(h('div', 'face', mode.emoji), h('p', 'lead', mode.lead),
       who, cats, secs, button(`${TEAMS[curTeam()][1]} 시작`, countdown, 'btn primary big'), past,
       h('p', 'hint', (t.members[curTeam()] || []).length ? `${TEAMS[curTeam()][1]}: ${t.members[curTeam()].join(' · ')}` : '맞히면 ⭕, 너무 어려우면 ⏭ 넘기기. 갈래는 여러 개 골라도 돼요.'));
   } else if (phase === 'count') {
@@ -109,7 +110,7 @@ function finish() {
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   const n = results.filter(r => r.ok).length;
   prefs.set({ rounds: [n, ...prefs.get().rounds].slice(0, ROUNDS_MAX) });
-  team.set({ scores: addScore(team.get().scores, 'charades', curTeam(), n) }); // 점수판에도 같이
+  team.set(recordScore(team.get(), mode.score, curTeam(), n)); // 점수판에도 같이
   phase = 'end';
   buzz([200, 100, 200]);
   beep(520, 300);
@@ -124,5 +125,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 팀을 바꾸고 뒤로 돌아오면 새 팀으로
+document.title = `${mode.name} · 장난감 상자`;
+document.querySelector('.game-head h1').textContent = `${mode.emoji} ${mode.name}`;
 $('headEnd').append(soundButton(prefs));
 render();
