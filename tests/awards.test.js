@@ -20,5 +20,5 @@ test('뽑기: 아직 상을 안 받은 사람 중에서, 모두 받았으면 전
 
 test('처음 상: 이름이 겹치지 않고 받는 사람은 비어 있음', () => {
   assert.equal(new Set(P.DEFAULT_AWARDS.map(a => a.name)).size, P.DEFAULT_AWARDS.length);
-  assert.ok(P.DEFAULT_AWARDS.every(a => a.name && a.hint && !a.winner));
+  assert.ok(P.DEFAULT_AWARDS.every(a => a.name && a.prize && a.hint && !a.winner));
 });
