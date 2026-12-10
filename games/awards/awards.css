@@ -4,9 +4,10 @@ main { max-width: 1100px; }
 .awards-panel > .hint, .awards-count { margin: 0; line-height: 1.55; }
 .awards-count { color: var(--muted); font-weight: 600; }
 .awards-list { display: flex; flex-direction: column; gap: .6rem; }
-.award { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr) auto; align-items: center; gap: .5rem; padding: .7rem; border: 1px solid var(--line); border-radius: 14px; }
+.award { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.8fr) auto; align-items: center; gap: .5rem; padding: .7rem; border: 1px solid var(--line); border-radius: 14px; }
 .award.done { border-color: var(--accent); background: var(--accent-soft); }
 .award-name, .award-winner { font-weight: 700; }
+.award-winner::placeholder { font-weight: 400; font-size: .9em; }
 .award-btns { display: flex; align-items: center; gap: .3rem; }
 .award-btns .btn { white-space: nowrap; }
 @media (max-width: 900px) {

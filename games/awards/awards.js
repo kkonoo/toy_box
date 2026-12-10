@@ -20,8 +20,8 @@ function render() {
 function row(a, i) {
   const box = h('div', `award${a.winner.trim() ? ' done' : ''}`), name = h('input', 'text-input award-name'), prize = h('input', 'text-input'), winner = h('input', 'text-input award-winner'), btns = h('div', 'award-btns');
   name.value = a.name; name.placeholder = '상 이름'; name.maxLength = 30;
-  prize.value = a.prize; prize.placeholder = a.hint ? `상품 (${a.hint})` : '상품'; prize.maxLength = 60;
-  winner.value = a.winner; winner.placeholder = '받은 사람'; winner.maxLength = 80;
+  prize.value = a.prize; prize.placeholder = '상품'; prize.maxLength = 60;
+  winner.value = a.winner; winner.placeholder = a.hint ? `받은 사람 (${a.hint})` : '받은 사람'; winner.title = a.hint || ''; winner.maxLength = 80;
   name.addEventListener('input', () => patch(i, { name: name.value }));
   prize.addEventListener('input', () => patch(i, { prize: prize.value }));
   winner.addEventListener('input', () => patch(i, { winner: winner.value }));
