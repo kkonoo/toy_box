@@ -62,8 +62,8 @@ function gamesPanel(o) {
     if (prefs.get().games.includes(id)) return toast('이미 있는 놀이예요');
     toggleGame(id);
   });
-  mode.append(button('점수 그대로 더하기', () => { prefs.set({ rank: false }); render(); }, o.rank ? '' : 'on'),
-    button('게임마다 순위 점수', () => { prefs.set({ rank: true }); render(); }, o.rank ? 'on' : ''));
+  mode.append(button('게임마다 순위 점수', () => { prefs.set({ rank: true }); render(); }, o.rank ? 'on' : ''),
+    button('점수 그대로 더하기', () => { prefs.set({ rank: false }); render(); }, o.rank ? '' : 'on'));
   panel.append(h('h2', '', '오늘 할 게임'), pills, add, mode,
     h('p', 'hint', o.rank ? `게임마다 1등 ${o.count}점, 다음 순위는 1점씩 적게 줘요(같은 점수는 같은 순위). 점수가 크게 나는 게임 하나로 승부가 갈리지 않아요.`
       : '게임에서 낸 점수를 그대로 더해요. 한 판에 여러 개를 맞히는 게임이 더 크게 들어가요.'));

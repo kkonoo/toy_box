@@ -14,7 +14,7 @@ const TEAM_GAMES = [
   ['lab', '🔬 연구실 퀴즈', '../chosung/?mode=lab'],
   ['quiz', '⭕ OX·넌센스 퀴즈', '../chosung/?mode=quiz'],
 ];
-const TEAM_DEFAULTS = { names: '', count: 2, members: [], games: ['chosung', 'charades'], scores: {}, rank: false };
+const TEAM_DEFAULTS = { names: '', count: 2, members: [], games: ['chosung', 'charades'], scores: {}, rank: true };
 const isCustom = id => id.startsWith('x:');
 const gameLabel = id => (isCustom(id) ? id.slice(2) : (TEAM_GAMES.find(g => g[0] === id) || [])[1] || id);
 const gameHref = id => (TEAM_GAMES.find(g => g[0] === id) || [])[2] || '';
