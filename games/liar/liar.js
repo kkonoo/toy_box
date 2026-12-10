@@ -22,7 +22,8 @@ function render() {
     app.replaceChildren(h('div', 'face', '🤥'), h('p', 'lead', '모두 같은 낱말을 보는데\n한 명만 다른 걸 봐요. 누가 라이어일까요?'), count, topics, kind,
       button('시작', start, 'btn primary big'),
       h('p', 'hint', o.fool ? '라이어도 같은 주제의 다른 낱말을 받아서, 자기가 라이어인 줄 몰라요. 설명하다 보면 누군가 이상해요.'
-        : '라이어는 주제만 알아요. 들키지 않게 아는 척 설명하고, 걸려도 낱말을 맞히면 라이어가 이겨요.'));
+        : '라이어는 주제만 알아요. 들키지 않게 아는 척 설명하고, 걸려도 낱말을 맞히면 라이어가 이겨요.'),
+      h('p', 'hint', '한 판에 5~10명이 좋아요. 사람이 많으면 팀이나 테이블마다 폰 한 대씩 따로 해요.'));
   } else if (phase === 'pass') {
     const card = cardOf(game, turn), last = turn === game.n - 1;
     if (!open) {

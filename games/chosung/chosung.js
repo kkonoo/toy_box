@@ -18,7 +18,7 @@ function render() {
 // ---------- 준비 ----------
 function setupPanel(o) {
   const panel = h('section', 'panel quiz-panel'), cats = h('div', 'pills quiz-cats'), t = team.get(), edit = h('a', 'btn small', t.members.length ? '팀 바꾸기' : '이름으로 팀 나누기');
-  let teams = h('div', 'seg');
+  let teams = h('p', 'quiz-count');
   edit.href = '../teams/';
   for (const [k, label, list] of ALL_CATS.filter(c => mode.cats.includes(c[0]))) {
     const on = o.cats.includes(k);
@@ -34,7 +34,7 @@ function setupPanel(o) {
       box.append(h('span', 'quiz-team-name', TEAMS[i].join(' ')), h('small', 'quiz-team-members', m.join(' · ')));
       teams.append(box);
     });
-  } else for (const n of [2, 3, 4]) teams.append(button(`${n}팀`, () => { team.set({ count: n }); render(); }, t.count === n ? 'on' : ''));
+  } else teams.append('팀 수 ', stepper(t.count, MIN_TEAMS, MAX_TEAMS, n => { team.set({ count: n }); render(); }));
   const row = h('div', 'quiz-teams-row');
   row.append(teams, edit);
   if (mode.custom) {
@@ -138,7 +138,7 @@ addEventListener('keydown', e => {
   if (e.key === 'h' || e.key === 'H' || e.key === 'ㅗ') hint();
   else if (e.key === 'Enter') { e.preventDefault(); show(); }
   else if (e.key === 'ArrowRight') next();
-  else if (/^[1-4]$/.test(e.key) && +e.key <= o.scores.length) score(+e.key - 1, 1);
+  else if (/^[1-8]$/.test(e.key) && +e.key <= o.scores.length) score(+e.key - 1, 1);
 });
 
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 팀을 바꾸고 뒤로 돌아오면 새 팀으로

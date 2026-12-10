@@ -8,7 +8,11 @@ const P = require('./load.js')('js/random.js', 'games/teams/teams-core.js');
 test('팀 나누기: 모두 한 번씩, 인원은 많아야 1명 차이', () => {
   const names = P.parseNames('가, 나\n다\n\n라,마 ,바,사');
   assert.equal(names.length, 7);
-  for (const n of [2, 3, 4]) {
+  assert.equal(P.MAX_TEAMS, 8);
+  assert.equal(new Set(P.TEAMS.flat()).size, 16); // 팀 색·이름이 겹치지 않음
+  const many = Array.from({ length: 31 }, (_, i) => `사람${i}`);
+  assert.deepEqual(P.splitTeams(many, 8).map(t => t.length).sort(), [3, 4, 4, 4, 4, 4, 4, 4]);
+  for (const n of [2, 3, 4, 7]) {
     const teams = P.splitTeams(names, n);
     assert.equal(teams.length, n);
     assert.deepEqual(teams.flat().sort(), [...names].sort());
@@ -39,10 +43,11 @@ test('합계: 고른 게임만, 그대로 더하기', () => {
   assert.deepEqual(P.teamTotals({ ...o, games: [] }), [0, 0]);
 });
 
-test('순위 점수: 1등 n점부터, 같은 점수는 같은 순위, 안 한 게임은 0점', () => {
+test('순위 점수: 1등 n점부터, 같은 점수는 같은 순위, 0점인 팀과 안 한 게임은 0점', () => {
   assert.deepEqual(P.rankPoints([8, 2, 5], 3), [3, 1, 2]);
   assert.deepEqual(P.rankPoints([4, 4, 1], 3), [3, 3, 1]);
-  assert.deepEqual(P.rankPoints([0, 3], 2), [1, 2]);
+  assert.deepEqual(P.rankPoints([0, 3], 2), [0, 2]);
+  assert.deepEqual(P.rankPoints([1, 0, 0, 0, 2, 1], 6), [5, 0, 0, 0, 6, 5]);
   assert.deepEqual(P.rankPoints(undefined, 3), [0, 0, 0]);
   const o = { count: 2, rank: true, games: ['chosung', 'charades', 'lab'], scores: { chosung: [2, 3], charades: [9, 1] } };
   assert.deepEqual(P.gamePoints(o, 'charades'), [2, 1]);

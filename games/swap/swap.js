@@ -3,7 +3,7 @@
 // 누가 무엇을 들고 있는지, 몇 번 뺏겼는지는 앱이 셈. 진행은 이 기기에 기억해서 새로 고쳐도 이어지고, 되돌리기도 됨
 const prefs = store('swap', { names: '', limit: 3, game: null, past: [] }); // past = 되돌리기용 지난 game들
 const PAST_MAX = 60;
-const LIMITS = [[2, '2번까지'], [3, '3번까지'], [0, '제한 없음']];
+const LIMITS = [[1, '1번까지'], [2, '2번까지'], [3, '3번까지'], [0, '제한 없음']];
 
 function render() {
   const o = prefs.get();

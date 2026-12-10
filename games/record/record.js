@@ -100,7 +100,7 @@ function tick() {
 addEventListener('keydown', e => {
   const o = prefs.get();
   if (o.phase !== 'play' || o.kind !== 'time' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea')) return;
-  if (/^[1-4]$/.test(e.key) && +e.key <= team.get().count) toggle(+e.key - 1);
+  if (/^[1-8]$/.test(e.key) && +e.key <= team.get().count) toggle(+e.key - 1);
 });
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 팀을 바꾸고 뒤로 돌아오면 새 팀으로
 $('headEnd').append(soundButton(prefs));
