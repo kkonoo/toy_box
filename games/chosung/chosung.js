@@ -1,8 +1,9 @@
 'use strict';
 // 초성 퀴즈 (큰 화면): 캐럴·영화·겨울 간식·크리스마스 낱말의 초성을 띄우고, 먼저 외친 팀에 점수
 // 💡 힌트는 앞 글자부터 하나씩 풀어 줌. 점수·지금 문제·낸 문제는 이 기기에 기억 (새로 고쳐도 이어짐)
-const TEAMS = [['🔴', '빨강팀'], ['🟢', '초록팀'], ['🔵', '파랑팀'], ['🟡', '노랑팀']];
-const prefs = store('chosung', { cats: QUIZ.map(q => q[0]), teams: 2, scores: [], used: [], cur: null, hint: 0, shown: false, n: 0, phase: 'setup', sound: false });
+// 팀은 팀 만들기(../teams/)와 같이 씀: 거기서 나눈 팀이 있으면 그 팀으로 하고, 점수는 점수판에도 더해짐 (teams-core.js)
+const team = store('teams', TEAM_DEFAULTS);
+const prefs = store('chosung', { cats: QUIZ.map(q => q[0]), scores: [], used: [], cur: null, hint: 0, shown: false, n: 0, phase: 'setup', sound: false });
 const catLabel = key => QUIZ.find(q => q[0] === key)[1];
 
 function render() {
@@ -12,7 +13,9 @@ function render() {
 
 // ---------- 준비 ----------
 function setupPanel(o) {
-  const panel = h('section', 'panel quiz-panel'), cats = h('div', 'pills quiz-cats'), teams = h('div', 'seg');
+  const panel = h('section', 'panel quiz-panel'), cats = h('div', 'pills quiz-cats'), t = team.get(), edit = h('a', 'btn small', t.members.length ? '팀 바꾸기' : '이름으로 팀 나누기');
+  let teams = h('div', 'seg');
+  edit.href = '../teams/';
   for (const [k, label, list] of QUIZ) {
     const on = o.cats.includes(k);
     cats.append(button(`${label} ${list.length}`, () => {
@@ -20,9 +23,18 @@ function setupPanel(o) {
       if (next.length) { prefs.set({ cats: next }); render(); }
     }, on ? 'on' : ''));
   }
-  for (const n of [2, 3, 4]) teams.append(button(`${n}팀`, () => { prefs.set({ teams: n }); render(); }, o.teams === n ? 'on' : ''));
-  panel.append(h('h2', '', '문제 갈래'), cats, h('h2', '', '팀'), teams,
-    button('시작', () => { prefs.set({ phase: 'play', scores: Array(prefs.get().teams).fill(0), n: 0 }); next(); }, 'btn primary big'),
+  if (t.members.length) {
+    teams = h('div', 'quiz-board');
+    t.members.forEach((m, i) => {
+      const box = h('div', 'quiz-team');
+      box.append(h('span', 'quiz-team-name', TEAMS[i].join(' ')), h('small', 'quiz-team-members', m.join(' · ')));
+      teams.append(box);
+    });
+  } else for (const n of [2, 3, 4]) teams.append(button(`${n}팀`, () => { team.set({ count: n }); render(); }, t.count === n ? 'on' : ''));
+  const row = h('div', 'quiz-teams-row');
+  row.append(teams, edit);
+  panel.append(h('h2', '', '문제 갈래'), cats, h('h2', '', '팀'), row,
+    button('시작', () => { prefs.set({ phase: 'play', scores: Array(team.get().count).fill(0), n: 0 }); next(); }, 'btn primary big'),
     h('p', 'hint', '화면에 초성이 나오면 먼저 외친 팀이 맞혀요. 맞힌 팀의 ＋1을 누르면 정답이 나와요. 어려우면 💡 힌트로 앞 글자부터 하나씩 풀어 줘요.'));
   return panel;
 }
@@ -39,10 +51,11 @@ function playPanel(o) {
   btns.append(hintBtn, showBtn, button('다음 문제 →', next, 'btn primary'));
   const board = h('div', 'quiz-board');
   o.scores.forEach((s, i) => {
-    const t = h('div', 'quiz-team'), row = h('div', 'quiz-team-btns'), minus = button('−1', () => score(i, -1), 'btn small');
+    const t = h('div', 'quiz-team'), members = team.get().members[i], row = h('div', 'quiz-team-btns'), minus = button('−1', () => score(i, -1), 'btn small');
     minus.disabled = !s;
     row.append(minus, button('＋1', () => score(i, 1), 'btn primary'));
     t.append(h('span', 'quiz-team-name', TEAMS[i].join(' ')), h('b', 'quiz-score', s), row);
+    if (members) t.append(h('small', 'quiz-team-members', members.join(' · ')));
     board.append(t);
   });
   const end = h('div', 'play-btns');
@@ -70,6 +83,7 @@ function show() {
 }
 function score(i, d) {
   const o = prefs.get(), scores = o.scores.map((s, k) => (k === i ? Math.max(0, s + d) : s));
+  team.set({ scores: addScore(team.get().scores, 'chosung', i, scores[i] - o.scores[i]) }); // 점수판에도 같이
   prefs.set({ scores, shown: d > 0 ? true : o.shown }); // 맞힌 팀에 점수를 주면 정답도 보여 줌
   if (d > 0) { beep(880, 90); setTimeout(() => beep(1320, 140), 90); }
   render();
@@ -84,9 +98,10 @@ function endPanel(o) {
     li.append(h('span', '', TEAMS[i].join(' ')), h('b', '', `${s}점`));
     list.append(li);
   });
-  const btns = h('div', 'play-btns');
+  const btns = h('div', 'play-btns'), board = h('a', 'btn', '📊 점수판 보기');
+  board.href = '../teams/';
   btns.append(button('같은 팀으로 다시', () => { prefs.set({ phase: 'play', scores: o.scores.map(() => 0), n: 0 }); next(); }, 'btn primary'),
-    button('갈래·팀 바꾸기', () => { prefs.set({ phase: 'setup' }); render(); }, 'btn'));
+    button('갈래·팀 바꾸기', () => { prefs.set({ phase: 'setup' }); render(); }, 'btn'), board);
   panel.append(h('p', 'quiz-q shown', wins.length > 1 ? '🤝 비겼어요!' : `🏆 ${TEAMS[wins[0]][1]} 우승!`), h('p', 'quiz-top', `${o.n}문제`), list, btns);
   return panel;
 }
@@ -101,5 +116,6 @@ addEventListener('keydown', e => {
   else if (/^[1-4]$/.test(e.key) && +e.key <= o.scores.length) score(+e.key - 1, 1);
 });
 
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 팀을 바꾸고 뒤로 돌아오면 새 팀으로
 $('headEnd').append(soundButton(prefs));
 render();

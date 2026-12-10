@@ -26,3 +26,7 @@ main { max-width: 1100px; }
 .quiz-final li.win { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
 @keyframes pop { from { transform: scale(.85); opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .quiz-q.shown { animation: none; } }
+.quiz-teams-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.quiz-teams-row .quiz-board { flex: 1 1 100%; }
+.quiz-teams-row a.btn, .quiz-panel .play-btns a.btn { text-decoration: none; }
+.quiz-team-members { color: var(--muted); text-align: center; line-height: 1.4; }

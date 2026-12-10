@@ -1,0 +1,16 @@
+/* 팀 만들기 · 점수판: 위에 팀 나누기, 아래에 게임마다 점수 표 */
+main { display: flex; flex-direction: column; gap: 1rem; max-width: 900px; }
+.teams-panel { gap: .9rem; }
+.teams-panel h2 { margin: 0; font-size: 1.05rem; }
+.teams-panel > .seg { align-self: flex-start; }
+.teams-panel > .hint { margin: 0; line-height: 1.55; }
+.teams-panel a.btn { text-decoration: none; }
+.teams-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .6rem; }
+.teams-team { display: flex; flex-direction: column; gap: .3rem; padding: .8rem; border: 1px solid var(--line); border-radius: 14px; line-height: 1.5; }
+.teams-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.teams-table th, .teams-table td { padding: .6rem .4rem; border-bottom: 1px solid var(--line); text-align: center; }
+.teams-table th:first-child { text-align: left; white-space: nowrap; }
+.teams-table tr:first-child th { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.teams-table .total { font-size: 1.5rem; font-weight: 900; }
+.teams-table tr.win { background: var(--accent-soft); }
+@media (max-width: 560px) { .teams-table tr:first-child th { font-size: .7rem; } .teams-table th, .teams-table td { padding-inline: .15rem; } }

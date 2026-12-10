@@ -1,7 +1,10 @@
 'use strict';
 // 몸으로 말해요 (폰 한 대): 설명하는 사람이 폰을 들고, 나온 낱말을 말없이 몸으로 설명 → 같은 팀이 맞히면 ⭕, 어려우면 ⏭
 // 정한 시간이 끝나면 몇 개 맞혔는지와 낱말 목록. 판마다 몇 개였는지 남겨서 팀끼리 견줌 (낱말은 charades-core.js)
-const prefs = store('charades', { cats: ['xmas', 'act'], secs: 60, sound: true, rounds: [] }); // rounds = 지난 판 맞힌 개수 (최근 순)
+// 팀은 팀 만들기(../teams/)와 같이 씀: 이번에 할 팀을 고르면 맞힌 개수가 그 팀 점수로 점수판에 더해짐 (teams-core.js)
+const prefs = store('charades', { cats: ['xmas', 'act'], secs: 60, sound: true, rounds: [], team: 0 }); // rounds = 지난 판 맞힌 개수 (최근 순), team = 이번에 할 팀
+const team = store('teams', TEAM_DEFAULTS);
+const curTeam = () => prefs.get().team % team.get().count;
 const ROUNDS_MAX = 12;
 const used = new Set(); // 이번에 나온 낱말 (같은 낱말이 또 안 나오게, 이 탭에서만)
 let phase = 'ready', deck = [], word = '', results = [], endAt = 0, timer = null, wakeLock = null;
@@ -10,7 +13,10 @@ function render() {
   const o = prefs.get(), app = $('app');
   document.body.dataset.phase = phase;
   if (phase === 'ready') {
-    const cats = h('div', 'pills cats'), secs = h('div', 'seg'), past = h('p', 'past');
+    const cats = h('div', 'pills cats'), secs = h('div', 'seg'), past = h('p', 'past'), who = h('div', 'pills cats'), t = team.get(), board = h('a', 'btn small', '📊 점수판');
+    board.href = '../teams/';
+    for (let i = 0; i < t.count; i++) who.append(button(`${TEAMS[i].join(' ')} ${scoreOf(t.scores, 'charades', i)}`, () => { prefs.set({ team: i }); render(); }, i === curTeam() ? 'on' : ''));
+    who.append(board);
     for (const [k, label] of CATS) {
       const on = o.cats.includes(k);
       cats.append(button(label, () => {
@@ -24,8 +30,8 @@ function render() {
         button('지우기', () => { prefs.set({ rounds: [] }); render(); }, 'btn small'));
     }
     app.replaceChildren(h('div', 'face', '🙆'), h('p', 'lead', '폰을 든 사람이 낱말을 말없이 몸으로 설명하고,\n같은 팀이 맞혀요!'),
-      cats, secs, button('시작', countdown, 'btn primary big'), past,
-      h('p', 'hint', '맞히면 ⭕, 너무 어려우면 ⏭ 넘기기. 갈래는 여러 개 골라도 돼요.'));
+      who, cats, secs, button(`${TEAMS[curTeam()][1]} 시작`, countdown, 'btn primary big'), past,
+      h('p', 'hint', (t.members[curTeam()] || []).length ? `${TEAMS[curTeam()][1]}: ${t.members[curTeam()].join(' · ')}` : '맞히면 ⭕, 너무 어려우면 ⏭ 넘기기. 갈래는 여러 개 골라도 돼요.'));
   } else if (phase === 'count') {
     app.replaceChildren(h('div', 'count', ''));
   } else if (phase === 'run') {
@@ -42,10 +48,10 @@ function render() {
   } else {
     const n = results.filter(r => r.ok).length, list = h('ul', 'done-list');
     for (const r of results) list.append(h('li', r.ok ? 'ok' : '', `${r.ok ? '⭕' : '⏭'} ${r.word}`));
-    const again = button('다음 팀 준비', () => { phase = 'ready'; render(); }, 'btn primary big');
+    const again = button('다음 팀 준비', () => { prefs.set({ team: (curTeam() + 1) % team.get().count }); phase = 'ready'; render(); }, 'btn primary big');
     again.disabled = true; // 넘겨받다 잘못 누르지 않게 잠깐
     setTimeout(() => { again.disabled = false; }, 1000);
-    app.replaceChildren(h('p', 'end-title', '⏰ 끝!'), h('p', 'end-score', `${n}개 맞혔어요`), list, again);
+    app.replaceChildren(h('p', 'end-title', '⏰ 끝!'), h('p', 'end-score', `${TEAMS[curTeam()].join(' ')} ${n}개 맞혔어요`), list, again);
   }
 }
 
@@ -101,7 +107,9 @@ function finish() {
   clearInterval(timer);
   document.body.classList.remove('hurry');
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  prefs.set({ rounds: [results.filter(r => r.ok).length, ...prefs.get().rounds].slice(0, ROUNDS_MAX) });
+  const n = results.filter(r => r.ok).length;
+  prefs.set({ rounds: [n, ...prefs.get().rounds].slice(0, ROUNDS_MAX) });
+  team.set({ scores: addScore(team.get().scores, 'charades', curTeam(), n) }); // 점수판에도 같이
   phase = 'end';
   buzz([200, 100, 200]);
   beep(520, 300);
@@ -115,5 +123,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && phase === 'run') { keepAwake(); paintTime(); }
 });
 
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 팀을 바꾸고 뒤로 돌아오면 새 팀으로
 $('headEnd').append(soundButton(prefs));
 render();

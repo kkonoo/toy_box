@@ -34,3 +34,4 @@ body[data-phase="run"] main { justify-content: space-between; user-select: none;
 .done-list { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; max-width: 26rem; margin: 0; padding: 0; list-style: none; }
 .done-list li { padding: .25rem .7rem; border-radius: 99px; background: var(--surface-2); color: var(--muted); font-size: .9rem; }
 .done-list li.ok { background: color-mix(in srgb, var(--pine) 16%, var(--surface)); color: var(--text); font-weight: 600; }
+.cats a.btn { text-decoration: none; }

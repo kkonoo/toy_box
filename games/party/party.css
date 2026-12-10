@@ -1,0 +1,4 @@
+/* 파티 모음: 홈 카드(css/home.css)에 묶음 제목만 더함 */
+.party-lead { margin: 0 0 1.2rem; color: var(--muted); }
+.party-group { margin: 1.6rem 0 .7rem; font-size: 1.1rem; }
+.party-group:first-of-type { margin-top: 0; }
