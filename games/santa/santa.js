@@ -8,7 +8,7 @@ const prefs = store('santa', { names: '', draw: null, wishIds: {}, guess: null, 
 // notice = 참가자 공지(쓰는 중인 글), noticeSent = { code, text } 그 추첨 번호로 마지막에 올린 글 (santa-db.js noteDb)
 const done = new Set(); // 이번에 링크를 복사·공유·QR로 보여 준 사람 (표시만, 기억 안 함)
 
-// 주소 #guess = 이 기기의 추첨으로 선물 주인 맞히기 (크리스마스 모음에서 바로)
+// 주소 #guess = 이 기기의 추첨으로 선물 주인 맞히기 (파티 모음에서 바로)
 // #guess:… = 매칭한 기기에서 받은 맞히기 링크 (큰 화면 컴퓨터 등 다른 기기에서 하기)
 function render() {
   const o = prefs.get(), hash = location.hash.slice(1);
