@@ -16,15 +16,16 @@ function render() {
   panel.append(h('p', 'awards-count', `${o.list.length}개 중 ${done}개 시상`), list, btns,
     h('p', 'hint', '받은 사람은 직접 적거나, 🏆로 점수판 1등 팀을, 🎲로 팀 만들기에 적은 이름 중 아직 안 받은 사람을 넣어요. 📣 발표는 화면 가득 크게 보여 줘요.'));
   $('app').replaceChildren(panel);
+  document.querySelectorAll('.award-winner').forEach(fit);
 }
 function row(a, i) {
-  const box = h('div', `award${a.winner.trim() ? ' done' : ''}`), name = h('input', 'text-input award-name'), prize = h('input', 'text-input'), winner = h('input', 'text-input award-winner'), btns = h('div', 'award-btns');
+  const box = h('div', `award${a.winner.trim() ? ' done' : ''}`), name = h('input', 'text-input award-name'), prize = h('input', 'text-input'), winner = h('textarea', 'award-winner'), btns = h('div', 'award-btns'), line = h('div', 'award-line');
   name.value = a.name; name.placeholder = '상 이름'; name.maxLength = 30;
   prize.value = a.prize; prize.placeholder = '상품'; prize.maxLength = 60;
-  winner.value = a.winner; winner.placeholder = a.hint ? `받은 사람 (${a.hint})` : '받은 사람'; winner.title = a.hint || ''; winner.maxLength = 80;
+  winner.value = a.winner; winner.placeholder = a.hint ? `받은 사람 (${a.hint})` : '받은 사람'; winner.title = a.hint || ''; winner.maxLength = 200; winner.rows = 1;
   name.addEventListener('input', () => patch(i, { name: name.value }));
   prize.addEventListener('input', () => patch(i, { prize: prize.value }));
-  winner.addEventListener('input', () => patch(i, { winner: winner.value }));
+  winner.addEventListener('input', () => { patch(i, { winner: winner.value }); fit(winner); });
   winner.addEventListener('change', render); // 다 적으면 시상 수·표시를 새로
   btns.append(button('🏆 1등 팀', () => {
     const text = topTeamText(team.get());
@@ -34,13 +35,17 @@ function row(a, i) {
     const pick = luckyPick(parseNames(team.get().names), prefs.get().list);
     if (!pick) return toast('팀 만들기에 이름을 먼저 적어 주세요');
     patch(i, { winner: pick }); render();
-  }, 'btn small'), button('📣 발표', () => announce(prefs.get().list[i]), 'btn small primary'), button('✕', () => {
+  }, 'btn small'), button('📣 발표', () => announce(prefs.get().list[i]), 'btn small primary'));
+  const del = button('✕', () => {
     if ((a.name || a.winner) && !confirm(`${a.name || '이 상'}을 지울까요?`)) return;
     prefs.set({ list: prefs.get().list.filter((_, k) => k !== i) }); render();
-  }, 'icon-btn small'));
-  box.append(name, prize, winner, btns);
+  }, 'icon-btn small');
+  line.append(winner, btns);
+  box.append(name, prize, del, line); // 윗줄: 상 이름 · 상품 · ✕, 아랫줄: 받은 사람(길면 여러 줄) · 단추
   return box;
 }
+// 받은 사람 칸은 글이 길면(팀원 이름) 잘리지 않게 줄을 늘림
+function fit(ta) { ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight + 2}px`; }
 // 화면 가득: 상 이름 → 잠깐 뜸 들이고 받은 사람
 function announce(a) {
   if (!a.winner.trim()) return toast('받은 사람을 먼저 적어 주세요');
